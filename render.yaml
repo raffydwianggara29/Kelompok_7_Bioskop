@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: kelompok-7-bioskop
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
