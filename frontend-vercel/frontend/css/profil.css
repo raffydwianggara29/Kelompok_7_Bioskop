@@ -1,0 +1,8 @@
+.back{display:inline-block;margin:22px 0 4px;color:var(--accent-velvet);text-decoration:none;font-size:.9rem}
+.members{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:22px}
+.member{background:var(--bg-panel);border:1px solid var(--border-soft);border-radius:14px;padding:22px;text-align:center}
+.avatar{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:var(--accent-velvet-dim);color:var(--accent-velvet);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.4rem}
+.member h2{margin:0 0 4px;font-size:1.05rem}
+.member .nim{color:var(--text-muted);font-size:.85rem;margin:0 0 10px}
+.member .role{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--accent-marquee-dim);color:#9a5a10;font-size:.78rem}
+.member p.desc{margin:12px 0 0;color:var(--text-muted);font-size:.88rem}
