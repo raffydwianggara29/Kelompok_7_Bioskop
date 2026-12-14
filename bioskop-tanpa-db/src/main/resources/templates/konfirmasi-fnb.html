@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Detail Transaksi - Wijaya Cinema</title>
+    <link rel="stylesheet" th:href="@{/css/pesan-fnb.css}">
+    <style>
+        .konfirmasi-box {
+            max-width: 560px;
+            margin: 40px auto;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 28px;
+        }
+
+        /* Blok tiket */
+        .section-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--text-sub);
+            margin-bottom: 10px;
+        }
+
+        .tiket-info {
+            background: #f3f6fb;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+        }
+
+        .tiket-info-title {
+            font-weight: 800;
+            font-size: 15px;
+            margin-bottom: 4px;
+            color: var(--navy);
+        }
+
+        .tiket-info-sub {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 10px;
+        }
+
+        .tiket-baris {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 4px 0;
+        }
+
+        /* Divider antar section */
+        .section-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 18px 0;
+        }
+
+        /* Item FnB */
+        .ringkasan-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .ringkasan-row:last-of-type {
+            border-bottom: none;
+        }
+
+        .ringkasan-nama {
+            font-weight: 700;
+        }
+
+        .ringkasan-qty {
+            color: var(--text-sub);
+            margin-left: 6px;
+        }
+
+        /* Subtotal per kategori */
+        .subtotal-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        /* Total baris */
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 14px;
+            margin-top: 6px;
+            border-top: 2px solid var(--navy);
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        .grand-total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 16px;
+            margin-top: 16px;
+            background: var(--navy);
+            color: #fff;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 17px;
+        }
+
+        .pembeli-info {
+            font-size: 14px;
+            color: var(--text-sub);
+            margin: 14px 0 20px;
+        }
+
+        .metode-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 16px 0 22px;
+        }
+
+        .metode-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .metode-card:has(input:checked) {
+            border-color: var(--navy);
+            background: #f3f6fb;
+        }
+
+        .metode-card input {
+            accent-color: var(--navy);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="brand-icon">W</div>
+            <div>
+                <div class="name">WIJAYA CINEMA</div>
+                <div class="sub">Detail Transaksi</div>
+            </div>
+        </div>
+    </header>
+
+    <main style="max-width: 700px;">
+        <div class="eyebrow">Konfirmasi Pesanan</div>
+        <!-- Judul dinamis sesuai isi pesanan -->
+        <h1
+            th:text="${(filmView != null and pesanan == null) ? 'Konfirmasi Tiket' : ((filmView != null) ? 'Konfirmasi Tiket &amp; FnB' : 'Konfirmasi FnB')}">
+            Cek Pesanan Kamu</h1>
+        <p class="desc">Pastikan pesanan sudah sesuai sebelum melanjutkan ke pembayaran.</p>
+
+        <div class="konfirmasi-box">
+
+            <!-- ===== BAGIAN TIKET (muncul kalau ada filmView) ===== -->
+            <div th:if="${filmView != null}">
+                <div class="section-label">🎫 Tiket Film</div>
+                <div class="tiket-info">
+                    <div class="tiket-info-title" th:text="${filmView.film.judul}">Judul Film</div>
+                    <div class="tiket-info-sub"
+                        th:text="${jadwal.jamTayang + ' · ' + jadwal.studio.namaStudio + ' (' + jadwal.studio.tipeStudio + ')'}">
+                        Jadwal
+                    </div>
+                    <div class="tiket-baris">
+                        <span>Atas nama</span>
+                        <strong th:text="${pesanan != null ? pesanan.namaPembeli : namaPembeli}">Nama Pembeli</strong>
+                    </div>
+                    <div class="tiket-baris">
+                        <span
+                            th:text="${jumlahTiket + ' tiket × Rp ' + #numbers.formatInteger(filmView.film.hargaTiket, 0, 'POINT')}">
+                            1 tiket
+                        </span>
+                        <strong th:text="'Rp ' + ${#numbers.formatInteger(totalTiket, 0, 'POINT')}">Rp 0</strong>
+                    </div>
+                </div>
+                <!-- Divider hanya kalau ada FnB juga -->
+                <div class="section-divider" th:if="${pesanan != null}"></div>
+            </div>
+
+            <!-- ===== BAGIAN FnB (muncul kalau ada pesanan) ===== -->
+            <div th:if="${pesanan != null}">
+                <div class="section-label">🍿 Makanan &amp; Minuman</div>
+
+                <div class="ringkasan-row" th:each="item : ${pesanan.daftarItem}">
+                    <span>
+                        <span class="ringkasan-nama" th:text="${item.fnb.namaMenu}">Nama Menu</span>
+                        <span class="ringkasan-qty" th:text="'x' + ${item.jumlah}">x1</span>
+                    </span>
+                    <span th:text="'Rp ' + ${#numbers.formatInteger(item.subtotal, 0, 'POINT')}">Rp 0</span>
+                </div>
+
+                <div class="total-row">
+                    <span>Subtotal FnB</span>
+                    <span th:text="'Rp ' + ${#numbers.formatInteger(pesanan.totalHarga, 0, 'POINT')}">Rp 0</span>
+                </div>
+            </div>
+
+            <!-- ===== GRAND TOTAL ===== -->
+            <!-- Case: Tiket + FnB -->
+            <div class="grand-total-row" th:if="${filmView != null and pesanan != null}">
+                <span>Grand Total</span>
+                <span th:text="'Rp ' + ${#numbers.formatInteger(totalTiket + pesanan.totalHarga, 0, 'POINT')}">Rp
+                    0</span>
+            </div>
+            <!-- Case: Tiket saja -->
+            <div class="grand-total-row" th:if="${filmView != null and pesanan == null}">
+                <span>Total Tiket</span>
+                <span th:text="'Rp ' + ${#numbers.formatInteger(totalTiket, 0, 'POINT')}">Rp 0</span>
+            </div>
+            <!-- Case: FnB saja -->
+            <div class="grand-total-row" th:if="${filmView == null and pesanan != null}">
+                <span>Total FnB</span>
+                <span th:text="'Rp ' + ${#numbers.formatInteger(pesanan.totalHarga, 0, 'POINT')}">Rp 0</span>
+            </div>
+
+            <div class="section-divider" style="margin-top:20px;"></div>
+
+            <div class="pembeli-info">
+                Atas nama: <strong th:text="${pesanan != null ? pesanan.namaPembeli : namaPembeli}">Nama
+                    Pembeli</strong>
+            </div>
+
+            <!-- ===== FORM: Tiket saja (pesanan == null) ===== -->
+            <!-- <form th:if="${pesanan == null}" method="post" th:action="@{/pesan-tiket/konfirmasi/bayar}">
+                <input type="hidden" name="filmIdx" th:value="${filmIdx}">
+                <input type="hidden" name="jadwalIdx" th:value="${jadwalIdx}">
+                <input type="hidden" name="kursi" th:value="${kursi}">
+                <input type="hidden" name="namaPembeli" th:value="${namaPembeli}">
+                <input type="hidden" name="jumlahTiket" th:value="${jumlahTiket}">
+                <input type="hidden" name="totalTiket" th:value="${totalTiket}">
+
+                <label style="font-size:13px;font-weight:700;color:var(--text-sub);">Pilih Metode Pembayaran</label>
+                <div class="metode-list">
+                    <label class="metode-card">
+                        <input type="radio" name="metodePembayaran" value="Tunai" checked> 💵 Tunai
+                    </label>
+                    <label class="metode-card">
+                        <input type="radio" name="metodePembayaran" value="QRIS"> 🔳 QRIS
+                    </label>
+                    <label class="metode-card">
+                        <input type="radio" name="metodePembayaran" value="Kartu Debit/Kredit"> 💳 Kartu Debit/Kredit
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Selesai &amp; Bayar</button>
+            </form> -->
+
+            <!-- ===== FORM: FnB saja atau Tiket + FnB (pesanan != null) ===== -->
+            <!-- <form method="post" th:action="@{/pesan-fnb/konfirmasi/{id}/bayar(id=${pesanan.idPesanan})}">
+
+                <input type="hidden" name="filmIdx" th:if="${filmView != null and filmIdx != null}"
+                    th:value="${filmIdx}">
+                <input type="hidden" name="jadwalIdx" th:if="${filmView != null and jadwalIdx != null}"
+                    th:value="${jadwalIdx}">
+                <input type="hidden" name="jumlahTiket" th:if="${filmView != null}" th:value="${jumlahTiket}">
+                <input type="hidden" name="totalTiket" th:if="${filmView != null}" th:value="${totalTiket}">
+
+                <label style="font-size:13px;font-weight:700;color:var(--text-sub);">Pilih Metode Pembayaran</label>
+                <div class="metode-list">
+                    <label class="metode-card">
+                        <input type="radio" name="metodePembayaran" value="Tunai" checked> 💵 Tunai
+                    </label>
+                    <label class="metode-card">
+                        <input type="radio" name="metodePembayaran" value="QRIS"> 🔳 QRIS
+                    </label>
+                    <label class="metode-card">
+                        <input type="radio" name="metodePembayaran" value="Kartu Debit/Kredit"> 💳 Kartu Debit/Kredit
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Selesai &amp; Bayar</button>
+            </form> -->
+
+            <form method="post" th:action="@{/transaksi/checkout}">
+
+                <input type="hidden" name="filmIdx" th:if="${filmIdx != null}" th:value="${filmIdx}">
+                <input type="hidden" name="jadwalIdx" th:if="${jadwalIdx != null}" th:value="${jadwalIdx}">
+                <input type="hidden" name="kursi" th:if="${kursi != null}" th:value="${kursi}">
+                <input type="hidden" name="namaPembeli"
+                    th:value="${pesanan != null ? pesanan.namaPembeli : namaPembeli}">
+                <input type="hidden" name="jumlahTiket" th:if="${jumlahTiket != null}" th:value="${jumlahTiket}">
+                <input type="hidden" name="totalTiket" th:if="${totalTiket != null}" th:value="${totalTiket}">
+
+                <input type="hidden" name="idPesananFnb" th:if="${pesanan != null}" th:value="${pesanan.idPesanan}">
+
+                <label style="font-size:13px;font-weight:700;color:var(--text-sub);">Pilih Metode Pembayaran</label>
+                <div class="metode-list">
+                    <label class="metode-card">
+                        <input type="radio" name="metodePembayaran" value="Tunai" checked> 💵 Tunai
+                    </label>
+                    <label class="metode-card">
+                        <input type="radio" name="metodePembayaran" value="QRIS"> 🔳 QRIS
+                    </label>
+                    <label class="metode-card">
+                        <input type="radio" name="metodePembayaran" value="Kartu Debit/Kredit"> 💳 Kartu Debit/Kredit
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Selesai &amp; Bayar</button>
+            </form>
+
+        </div>
+    </main>
+
+</body>
+
+</html>

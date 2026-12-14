@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesan Tiket — Wijaya Cinema</title>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}" href="/css/dashboard.css">
+    <link rel="stylesheet" th:href="@{/css/pesan-tiket.css}" href="/css/pesan-tiket.css">
+</head>
+<body>
+<div class="page wide">
+    <header class="topbar">
+        <div class="brand">
+            <a class="back-link" th:href="@{/}" href="/">←</a>
+            <div class="brand-text">
+                <span class="brand-name">Wijaya Cinema</span>
+                <span class="brand-sub">Pesan Tiket</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="pesan-tiket-layout single-col">
+        <div class="flow">
+            <div class="step-header">
+                <p class="eyebrow">Pesan Tiket</p>
+                <h1 class="heading">Pilih Film, Jadwal &amp; Data Pembeli</h1>
+                <p class="subheading">Pilih salah satu jam tayang, lalu isi data pembeli untuk lanjut ke pemilihan kursi.</p>
+            </div>
+
+            <form th:action="@{/pesan-tiket/lanjut}" method="post">
+
+                <div class="film-listing">
+                    <article class="film-listing-item" th:each="f, iter : ${filmList}">
+                        <div class="film-listing-header">
+                            <h2 class="film-listing-title" th:text="${f.film.judul}">TOY STORY 5</h2>
+                            <span class="film-listing-meta"
+                                  th:text="${#strings.toUpperCase(f.film.kategori) + ' / ' + f.film.durasi + ' Minutes'}">
+                                ANIMATION / 102 Minutes
+                            </span>
+                        </div>
+
+                        <div class="showtime-group" th:each="g : ${f.jadwalPerStudio}">
+                            <div class="showtime-group-label">
+                                <span class="showtime-format" th:text="${g.studio.tipeStudio}">Reguler</span>
+                                <span class="showtime-studio" th:text="${g.studio.namaStudio}">Studio 1</span>
+                            </div>
+                            <div class="showtime-row">
+                                <th:block th:each="j : ${g.jadwalList}">
+                                    <input type="radio" name="filmJadwal" class="showtime-radio" required
+                                           th:id="${'jadwal-' + iter.index + '-' + f.jadwalList.indexOf(j)}"
+                                           th:value="${iter.index + '-' + f.jadwalList.indexOf(j)}">
+                                    <label class="showtime-btn"
+                                           th:for="${'jadwal-' + iter.index + '-' + f.jadwalList.indexOf(j)}"
+                                           th:text="${j.jamTayang}">10:30</label>
+                                </th:block>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <section class="step">
+                    <h2 class="step-title">Data Pembeli</h2>
+                    <div class="form-grid">
+                        <label class="form-field">
+                            <span>Nama Pembeli</span>
+                            <input type="text" name="namaPembeli" placeholder="Contoh: Budi Santoso" required>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Lanjut ke Pilih Kursi →</button>
+                </section>
+
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

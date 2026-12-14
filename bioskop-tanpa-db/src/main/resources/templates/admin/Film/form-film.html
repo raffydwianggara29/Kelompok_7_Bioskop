@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Form Film - Wijaya Cinema</title>
+<link rel="stylesheet" th:href="@{/css/kelolafilm.css}">
+</head>
+<body>
+  <header>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <a class="back-btn" th:href="@{/admin/film}">&larr;</a>
+      <div class="brand">
+        <div class="name">WIJAYA CINEMA</div>
+        <div class="sub" th:text="${mode == 'edit'} ? 'Edit Film' : 'Tambah Film'">Tambah Film</div>
+      </div>
+    </div>
+  </header>
+  <main class="form-main">
+    <div class="eyebrow">Kelola Film</div>
+    <h1 th:text="${mode == 'edit'} ? 'Edit Film' : 'Tambah Film Baru'">Tambah Film Baru</h1>
+    <form class="panel" method="post"
+          th:action="${mode == 'edit'} ? @{/admin/film/edit/{id}(id=${id})} : @{/admin/film/tambah}"
+          style="margin-top: 30px;">
+      <div class="field">
+        <label>Judul Film <span class="req">*wajib</span></label>
+        <input type="text" name="judul" placeholder="Contoh: Pulang ke Selatan"
+               th:value="${film != null} ? ${film.judul} : ''" required>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Durasi (menit) <span class="req">*wajib</span></label>
+          <input type="number" name="durasi" placeholder="Contoh: 118" min="1"
+                 th:value="${film != null} ? ${film.durasi} : ''" required>
+        </div>
+        <div class="field">
+          <label>Tahun Terbit <span class="req">*wajib</span></label>
+          <input type="number" name="tahunTerbit" placeholder="Contoh: 2026" min="1900"
+                 th:value="${film != null} ? ${film.tahunTerbit} : ''" required>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Kategori <span class="req">*wajib</span></label>
+          <select name="kategori" required>
+            <option value="" disabled th:selected="${film == null}">Pilih kategori</option>
+            <option th:each="opsi : ${ {'Drama','Action','Horror','Komedi','Animasi'} }"
+                    th:value="${opsi}"
+                    th:text="${opsi}"
+                    th:selected="${film != null and film.kategori == opsi}">Drama</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Harga Tiket (Rp) <span class="req">*wajib</span></label>
+          <input type="number" name="hargaTiket" placeholder="Contoh: 35000" min="0"
+                 th:value="${film != null} ? ${film.hargaTiket} : ''" required>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" type="submit">Simpan Film</button>
+    </form>
+  </main>
+</body>
+</html>

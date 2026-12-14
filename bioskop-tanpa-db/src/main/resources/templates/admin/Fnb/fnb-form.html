@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Form FnB - Wijaya Cinema</title>
+    <link rel="stylesheet" th:href="@{/css/fnb.css}">
+</head>
+<body>
+
+  <header>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <a class="back-btn" th:href="@{/admin/fnb}">&larr;</a>
+      <div class="brand">
+        <div class="name">WIJAYA CINEMA</div>
+        <div class="sub" th:text="${mode == 'edit'} ? 'Edit Makanan &amp; Minuman' : 'Tambah Makanan &amp; Minuman'">Tambah Makanan &amp; Minuman</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="form-main">
+    <div class="eyebrow">Kelola FnB</div>
+    <h1 th:text="${mode == 'edit'} ? 'Edit Menu FnB' : 'Tambah Menu FnB'">Tambah Menu FnB</h1>
+
+    <form class="panel" method="post"
+          th:action="${mode == 'edit'} ? @{/admin/fnb/edit/{id}(id=${id})} : @{/admin/fnb/tambah}"
+          style="margin-top: 30px;">
+
+      <div class="field">
+        <label>Nama Menu <span class="req">*wajib</span></label>
+        <input type="text" name="namaMenu" id="f-nama" placeholder="Contoh: Popcorn Caramel"
+               th:value="${fnb != null} ? ${fnb.namaMenu} : ''"
+               oninput="syncPreview()" required>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Harga Menu (Rp) <span class="req">*wajib</span></label>
+          <input type="number" name="hargaMenu" id="f-harga" placeholder="Contoh: 25000" min="0"
+                 th:value="${fnb != null} ? ${fnb.hargaMenu} : ''"
+                 oninput="syncPreview()" required>
+        </div>
+        <div class="field">
+          <label>Stok <span class="req">*wajib</span></label>
+          <input type="number" name="stok" id="f-stok" placeholder="Contoh: 50" min="0"
+                 th:value="${fnb != null} ? ${fnb.stok} : ''"
+                 oninput="syncPreview()" required>
+          <div class="stok-hint" id="stok-hint"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Kategori <span class="req">*wajib</span></label>
+        <select name="kategori" id="f-kat" onchange="syncPreview()" required>
+          <option value="" disabled selected>Pilih Kategori</option>
+          <option value="Makanan" th:selected="${fnb != null and fnb.kategori == 'Makanan'}">🍔 Makanan</option>
+          <option value="Minuman" th:selected="${fnb != null and fnb.kategori == 'Minuman'}">🥤 Minuman</option>
+        </select>
+      </div>
+
+      <div class="field" id="wrap-detail">
+        <label>Porsi / Ukuran Cup</label>
+        <input type="text" name="detailKategori" id="f-detail" placeholder="Contoh: Small, Medium, Large"
+               th:value="${fnb != null} ? ${fnb.detailKategori} : ''"
+               oninput="syncPreview()">
+      </div>
+
+      <div class="preview-box">
+        <div class="preview-box-label">Preview Tampilan Menu</div>
+        <div class="preview-item">
+          <div class="preview-emoji" id="prev-emoji">🍽️</div>
+          <div class="preview-info">
+            <div class="preview-name" id="prev-name">Nama Menu</div>
+            <div class="preview-meta">
+              <span class="badge badge-m" id="prev-badge">Makanan</span>
+              <span class="preview-detail" id="prev-detail">—</span>
+            </div>
+          </div>
+          <div class="preview-price" id="prev-price">Rp 0</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full" type="submit">Simpan Menu</button>
+    </form>
+  </main>
+
+  <script>
+    function syncPreview() {
+      const nama = document.getElementById('f-nama').value.trim() || 'Nama Menu';
+      document.getElementById('prev-name').textContent = nama;
+
+      const harga = parseInt(document.getElementById('f-harga').value) || 0;
+      document.getElementById('prev-price').textContent = 'Rp ' + harga.toLocaleString('id-ID');
+
+      const kat = document.getElementById('f-kat').value;
+
+      /* Label field detail menyesuaikan kategori */
+      const detailInput = document.getElementById('f-detail');
+      const detailLabel = document.querySelector('#wrap-detail label');
+      if (kat === 'Minuman') {
+        detailLabel.textContent = 'Ukuran Cup';
+        detailInput.placeholder = 'Contoh: Small, Medium, Large';
+      } else {
+        detailLabel.textContent = 'Porsi';
+        detailInput.placeholder = 'Contoh: Satu Porsi, Regular, Large';
+      }
+
+      /* Preview detail */
+      const detail = detailInput.value.trim() || '—';
+      document.getElementById('prev-detail').textContent = detail;
+
+      /* Kategori badge + emoji */
+      const badge = document.getElementById('prev-badge');
+      const emoji = document.getElementById('prev-emoji');
+      if (kat === 'Minuman') {
+        badge.textContent = 'Minuman';
+        badge.className = 'badge badge-d';
+        emoji.textContent = '🥤';
+      } else {
+        badge.textContent = 'Makanan';
+        badge.className = 'badge badge-m';
+        emoji.textContent = '🍔';
+      }
+
+      /* Stok hint */
+      const stokEl = document.getElementById('f-stok');
+      const hint = document.getElementById('stok-hint');
+      const stok = parseInt(stokEl.value);
+      if (stokEl.value !== '' && !isNaN(stok)) {
+        if (stok === 0) {
+          hint.textContent = '⚠️ Stok habis';
+          hint.className = 'stok-hint hint-low';
+        } else if (stok < 10) {
+          hint.textContent = '⚠️ Stok menipis — ' + stok + ' tersisa';
+          hint.className = 'stok-hint hint-low';
+        } else {
+          hint.textContent = '✓ Stok aman';
+          hint.className = 'stok-hint hint-ok';
+        }
+      } else {
+        hint.textContent = '';
+      }
+    }
+
+    /* Init untuk mode edit */
+    syncPreview();
+  </script>
+
+</body>
+</html>

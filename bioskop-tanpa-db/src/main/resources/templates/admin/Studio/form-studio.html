@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Form Studio - Wijaya Cinema</title>
+<link rel="stylesheet" th:href="@{/css/kelolafilm.css}">
+</head>
+<body>
+  <header>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <a class="back-btn" th:href="@{/admin/studio}">&larr;</a>
+      <div class="brand">
+        <div class="name">WIJAYA CINEMA</div>
+        <div class="sub" th:text="${mode == 'edit'} ? 'Edit Studio' : 'Tambah Studio'">Tambah Studio</div>
+      </div>
+    </div>
+  </header>
+  <main class="form-main">
+    <div class="eyebrow">Kelola Studio</div>
+    <h1 th:text="${mode == 'edit'} ? 'Edit Studio' : 'Tambah Studio Baru'">Tambah Studio Baru</h1>
+    <form class="panel" method="post"
+          th:action="${mode == 'edit'} ? @{/admin/studio/edit/{id}(id=${id})} : @{/admin/studio/tambah}"
+          style="margin-top: 30px;">
+      <div class="field">
+        <label>Nama Studio <span class="req">*wajib</span></label>
+        <input type="text" name="namaStudio" placeholder="Contoh: Studio 4"
+               th:value="${studio != null} ? ${studio.namaStudio} : ''" required>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Tipe Studio <span class="req">*wajib</span></label>
+          <select name="tipeStudio" required>
+            <option value="" disabled th:selected="${studio == null}">Pilih tipe</option>
+            <option value="Reguler" th:selected="${studio != null and studio.tipeStudio == 'Reguler'}">Reguler (2D)</option>
+            <option value="Premiere" th:selected="${studio != null and studio.tipeStudio == 'Premiere'}">Premiere (3D)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Kapasitas (kursi) <span class="req">*wajib</span></label>
+          <input type="number" name="kapasitas" placeholder="Contoh: 60" min="1"
+                 th:value="${studio != null} ? ${studio.kapasitas} : ''" required>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" type="submit">Simpan Studio</button>
+    </form>
+  </main>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Pesanan Berhasil - Wijaya Cinema</title>
+    <link rel="stylesheet" th:href="@{/css/pesan-fnb.css}">
+    <style>
+        .selesai-box {
+            max-width: 560px;
+            margin: 60px auto;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+        }
+        .selesai-icon-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            background: #22c55e;
+            border-radius: 14px;
+            margin-bottom: 12px;
+        }
+        .selesai-icon-wrap svg {
+            width: 34px;
+            height: 34px;
+            stroke: #fff;
+            fill: none;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .selesai-detail { text-align: left; margin-top: 24px; border-top: 1px solid var(--border); padding-top: 18px; }
+        .section-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--text-sub);
+            margin: 14px 0 8px;
+        }
+        .ringkasan-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 0;
+            font-size: 14px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .ringkasan-row:last-of-type { border-bottom: none; }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 12px;
+            margin-top: 8px;
+            border-top: 2px solid var(--navy);
+            font-weight: 800;
+            font-size: 15px;
+        }
+        .grand-total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 16px;
+            margin-top: 14px;
+            background: var(--navy);
+            color: #fff;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 17px;
+        }
+        .tiket-info-box {
+            background: #f3f6fb;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+        .metode-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: #e7f5ec;
+            color: #1c7a3e;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .section-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 14px 0;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <div class="brand-icon">W</div>
+        <div>
+            <div class="name">WIJAYA CINEMA</div>
+            <div class="sub">Pesanan Berhasil</div>
+        </div>
+    </div>
+</header>
+
+<main style="max-width: 700px;">
+    <div class="selesai-box">
+
+        <!-- Ikon centang -->
+        <div class="selesai-icon-wrap">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+
+        <h1 style="font-size:22px;">Pesanan Berhasil!</h1>
+        <p class="desc">
+            Terima kasih, <strong th:text="${pesanan != null ? pesanan.namaPembeli : namaPembeli}">Nama</strong>.<br>
+            Tunjukkan struk ini ke petugas.
+        </p>
+
+        <div class="selesai-detail">
+
+            <!-- ===== TIKET (muncul kalau ada filmView) ===== -->
+            <div th:if="${filmView != null}">
+                <div class="section-label">🎫 Tiket Film</div>
+                <div class="tiket-info-box">
+                    <strong th:text="${filmView.film.judul}" style="display:block;margin-bottom:4px;">Judul Film</strong>
+                    <span th:text="${jadwal.jamTayang + ' · ' + jadwal.studio.namaStudio}">Jadwal</span>
+                </div>
+                <div class="ringkasan-row">
+                    <span th:text="${jumlahTiket + ' tiket'}">1 tiket</span>
+                    <span th:text="'Rp ' + ${#numbers.formatInteger(totalTiket, 0, 'POINT')}">Rp 0</span>
+                </div>
+                <!-- Divider hanya kalau ada FnB juga -->
+                <div class="section-divider" th:if="${pesanan != null}"></div>
+            </div>
+
+            <!-- ===== FnB (muncul kalau ada pesanan) ===== -->
+            <div th:if="${pesanan != null}">
+                <div class="section-label">🍿 Makanan &amp; Minuman</div>
+                <div class="ringkasan-row" th:each="item : ${pesanan.daftarItem}">
+                    <span th:text="${item.fnb.namaMenu} + ' x' + ${item.jumlah}">Item</span>
+                    <span th:text="'Rp ' + ${#numbers.formatInteger(item.subtotal, 0, 'POINT')}">Rp 0</span>
+                </div>
+                <div class="total-row">
+                    <span>Subtotal FnB</span>
+                    <span th:text="'Rp ' + ${#numbers.formatInteger(pesanan.totalHarga, 0, 'POINT')}">Rp 0</span>
+                </div>
+            </div>
+
+            <!-- ===== GRAND TOTAL ===== -->
+            <!-- Case: Tiket + FnB -->
+            <div class="grand-total-row" th:if="${filmView != null and pesanan != null}">
+                <span>Grand Total</span>
+                <span th:text="'Rp ' + ${#numbers.formatInteger(totalTiket + pesanan.totalHarga, 0, 'POINT')}">Rp 0</span>
+            </div>
+            <!-- Case: Tiket saja -->
+            <div class="grand-total-row" th:if="${filmView != null and pesanan == null}">
+                <span>Total Tiket</span>
+                <span th:text="'Rp ' + ${#numbers.formatInteger(totalTiket, 0, 'POINT')}">Rp 0</span>
+            </div>
+            <!-- Case: FnB saja -->
+            <div class="grand-total-row" th:if="${filmView == null and pesanan != null}">
+                <span>Total FnB</span>
+                <span th:text="'Rp ' + ${#numbers.formatInteger(pesanan.totalHarga, 0, 'POINT')}">Rp 0</span>
+            </div>
+
+            <!-- ===== METODE PEMBAYARAN ===== -->
+            <!-- Tiket saja: pakai atribut metodePembayaran langsung -->
+            <!-- FnB/tiket+FnB: ambil dari pesanan.metodePembayaran -->
+            <div class="ringkasan-row" style="margin-top:14px;">
+                <span>Metode Pembayaran</span>
+                <span class="metode-badge"
+                      th:text="${pesanan != null ? pesanan.metodePembayaran : metodePembayaran}">Tunai</span>
+            </div>
+
+        </div>
+
+        <a class="btn btn-primary btn-full" th:href="@{/}" style="display:block;margin-top:24px;text-decoration:none;">
+            Kembali ke Dashboard
+        </a>
+    </div>
+</main>
+
+</body>
+</html>

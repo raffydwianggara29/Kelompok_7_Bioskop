@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Kelola Film - Wijaya Cinema</title>
+<link rel="stylesheet" th:href="@{/css/admin-layout.css}" href="/css/admin-layout.css">
+<link rel="stylesheet" th:href="@{/css/kelolafilm.css}" href="/css/kelolafilm.css">
+</head>
+<body>
+
+<div class="admin-shell">
+
+    <div th:replace="~{admin/fragments/sidebar :: sidebar('film')}"></div>
+
+    <div class="admin-content">
+
+        <div class="topbar">
+            <a class="btn btn-primary" th:href="@{/admin/film/tambah}">+ Tambah Film</a>
+        </div>
+
+        <main>
+            <div class="eyebrow">Manajemen Konten</div>
+            <h1>Kelola Film</h1>
+            <p class="desc">Daftar film yang sedang dan akan ditayangkan di Wijaya Cinema.</p>
+
+            <div class="toolbar">
+                <input class="search" type="text" id="search-film" placeholder="Cari judul atau kategori film...">
+                <button type="button" class="btn btn-primary" id="btn-cari">Cari</button>
+            </div>
+
+            <div class="grid" id="grid-film">
+
+                <div class="card" th:each="film, status : ${daftarFilm}"
+                     th:attr="data-judul=${#strings.toLowerCase(film.judul)},data-kategori=${#strings.toLowerCase(film.kategori)}">
+                    <div class="thumb"
+                         th:class="${status.index % 3 == 0} ? 'thumb c1' : (${status.index % 3 == 1} ? 'thumb c2' : 'thumb c3')"
+                         th:text="${#strings.toUpperCase(#strings.substring(film.judul, 0, 3))}">PUL</div>
+                    <div class="card-body">
+                        <div class="judul" th:text="${film.judul}">Judul Film</div>
+                        <div class="meta">
+                            <span th:text="${film.kategori}">Drama</span> &middot;
+                            <span th:text="${film.durasi}">118</span> menit &middot;
+                            <span th:text="${film.tahunTerbit}">2026</span>
+                        </div>
+                        <div class="row">
+                            <span class="badge tayang" th:if="${film.isFilmTayang(tahunSekarang)}">Tayang</span>
+                            <span class="badge akan" th:unless="${film.isFilmTayang(tahunSekarang)}">Akan Tayang</span>
+                            <span class="harga" th:text="'Rp ' + ${#numbers.formatInteger(film.hargaTiket, 0, 'POINT')}">Rp 35.000</span>
+                        </div>
+                        <div class="actions">
+                            <a class="icon-btn edit" th:href="@{/admin/film/edit/{id}(id=${film.idFilm})}">Edit</a>
+                                <button type="button" class="icon-btn delete"
+                                        th:attr="onclick=|bukaModalHapus(${film.idFilm}, '${film.judul}')|">Hapus</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <p class="empty" id="empty-state" style="display:none;">Film tidak ditemukan.</p>
+        </main>
+
+    </div>
+</div>
+
+<!-- Modal konfirmasi hapus -->
+<div class="modal-overlay" id="modal-hapus">
+    <div class="modal-box">
+        <div class="modal-icon">!</div>
+        <h2>Hapus film ini?</h2>
+        <p>Film <span class="film-name" id="modal-film-name"></span> akan dihapus dari daftar dan tidak bisa dikembalikan.</p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-cancel" onclick="tutupModalHapus()">Batal</button>
+            <form id="form-hapus" method="post" th:action="@{/admin/film/hapus/0}">
+                <button type="submit" class="btn btn-danger">Hapus</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:inline="none">
+    function bukaModalHapus(id, nama) {
+        document.getElementById('modal-film-name').textContent = nama;
+        document.getElementById('form-hapus').action = '/admin/film/hapus/' + id;
+        document.getElementById('modal-hapus').classList.add('show');
+    }
+
+    function tutupModalHapus() {
+        document.getElementById('modal-hapus').classList.remove('show');
+    }
+
+    document.getElementById('modal-hapus').addEventListener('click', function (e) {
+        if (e.target === this) tutupModalHapus();
+    });
+
+    // ===== Fitur Search =====
+    function filterFilm() {
+        const keyword = document.getElementById('search-film').value.trim().toLowerCase();
+        const cards = document.querySelectorAll('#grid-film .card');
+        let adaHasil = false;
+
+        cards.forEach(function (card) {
+            const judul = card.getAttribute('data-judul') || '';
+            const kategori = card.getAttribute('data-kategori') || '';
+            const cocok = judul.includes(keyword) || kategori.includes(keyword);
+            card.style.display = cocok ? '' : 'none';
+            if (cocok) adaHasil = true;
+        });
+
+        document.getElementById('empty-state').style.display = adaHasil ? 'none' : 'block';
+    }
+
+    document.getElementById('btn-cari').addEventListener('click', filterFilm);
+    document.getElementById('search-film').addEventListener('input', filterFilm);
+    document.getElementById('search-film').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            filterFilm();
+        }
+    });
+</script>
+
+</body>
+</html>

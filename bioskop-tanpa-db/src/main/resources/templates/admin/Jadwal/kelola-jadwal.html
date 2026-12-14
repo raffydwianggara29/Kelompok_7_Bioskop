@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Kelola Jadwal Tayang - Wijaya Cinema</title>
+<link rel="stylesheet" th:href="@{/css/admin-layout.css}" href="/css/admin-layout.css">
+<link rel="stylesheet" th:href="@{/css/kelolafilm.css}" href="/css/kelolafilm.css">
+</head>
+<body>
+
+<div class="admin-shell">
+
+    <div th:replace="~{admin/fragments/sidebar :: sidebar('jadwal')}"></div>
+
+    <div class="admin-content">
+
+        <div class="topbar">
+            <a class="btn btn-primary" th:href="@{/admin/jadwal/tambah}">+ Tambah Jadwal</a>
+        </div>
+
+        <main>
+            <div class="eyebrow">Manajemen Tayang</div>
+            <h1>Atur Jadwal Tayang</h1>
+            <p class="desc">Mengatur jadwal penayangan dan studio tempat film ditayangkan di Wijaya Cinema.</p>
+
+            <div class="toolbar">
+                <form class="search-form" method="get" th:action="@{/admin/jadwal/cek}" style="display:flex; gap:10px; flex:1; max-width:480px;">
+                    <input class="search" type="text" name="judulFilm" placeholder="Cek jadwal berdasarkan judul film..."
+                           th:value="${judulFilm}" style="flex:1;">
+                    <button class="btn btn-primary" type="submit">Cek</button>
+                    <a class="icon-btn" th:if="${judulFilm != null}" th:href="@{/admin/jadwal}" style="white-space:nowrap; padding:0 14px; display:flex; align-items:center;">Reset</a>
+                </form>
+            </div>
+
+            <div th:if="${judulFilm != null}" style="margin-bottom: 20px;">
+                <p class="desc" th:if="${#lists.isEmpty(daftarJadwal)}">
+                    Tidak ada jadwal tayang untuk film "<span th:text="${judulFilm}">judul</span>".
+                </p>
+                <p class="desc" th:if="${!#lists.isEmpty(daftarJadwal)}">
+                    Menampilkan jadwal untuk film "<span th:text="${judulFilm}">judul</span>".
+                </p>
+            </div>
+
+            <div class="grid">
+
+                <div class="card" th:each="jadwal, status : ${daftarJadwal}">
+                    <div class="thumb"
+                         th:class="${status.index % 3 == 0} ? 'thumb c1' : (${status.index % 3 == 1} ? 'thumb c2' : 'thumb c3')"
+                         th:text="${jadwal.jamTayang}">13:00</div>
+                    <div class="card-body">
+                        <div class="judul" th:text="${jadwal.film != null} ? ${jadwal.film.judul} : '-'">Judul Film</div>
+                        <div class="meta">
+                            <span th:text="${jadwal.jamTayang}">13:00</span> &middot;
+                            <span th:text="${jadwal.studio != null} ? ${jadwal.studio.namaStudio} : '-'">Studio 1</span>
+                            <span th:if="${jadwal.studio != null}">(<span th:text="${jadwal.studio.tipeStudio}">Reguler</span>)</span>
+                        </div>
+                        <div class="actions">
+                            <a class="icon-btn edit" th:href="@{/admin/jadwal/edit/{id}(id=${jadwal.idJadwal})}">Edit</a>
+                            <button type="button" class="icon-btn delete"
+                                    th:data-id="${jadwal.idJadwal}"
+                                    th:data-nama="${jadwal.film != null} ? ${jadwal.film.judul} : 'Jadwal ini'"
+                                    onclick="bukaModalHapus(this.dataset.id, this.dataset.nama)">Hapus</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="empty" th:if="${#lists.isEmpty(daftarJadwal)}">
+                    <div class="big">&#128197;</div>
+                    <p>Belum ada jadwal tayang. Tambahkan jadwal baru untuk memulai.</p>
+                </div>
+
+            </div>
+        </main>
+
+    </div>
+</div>
+
+<!-- Modal konfirmasi hapus -->
+<div class="modal-overlay" id="modal-hapus">
+    <div class="modal-box">
+        <div class="modal-icon">!</div>
+        <h2>Hapus jadwal ini?</h2>
+        <p>Jadwal tayang <span class="film-name" id="modal-jadwal-name"></span> akan dihapus dari daftar dan tidak bisa dikembalikan.</p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-cancel" onclick="tutupModalHapus()">Batal</button>
+            <form id="form-hapus" method="post" th:action="@{/admin/jadwal/hapus/0}">
+                <button type="submit" class="btn btn-danger">Hapus</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:inline="none">
+    function bukaModalHapus(id, nama) {
+        document.getElementById('modal-jadwal-name').textContent = nama;
+        document.getElementById('form-hapus').action = '/admin/jadwal/hapus/' + id;
+        document.getElementById('modal-hapus').classList.add('show');
+    }
+
+    function tutupModalHapus() {
+        document.getElementById('modal-hapus').classList.remove('show');
+    }
+
+    document.getElementById('modal-hapus').addEventListener('click', function (e) {
+        if (e.target === this) tutupModalHapus();
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesan FnB - Wijaya Cinema</title>
+    <link rel="stylesheet" th:href="@{/css/pesan-fnb.css}">
+</head>
+
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="brand-icon">W</div>
+            <div>
+                <div class="name">WIJAYA CINEMA</div>
+                <div class="sub" th:if="${idTiket != null}">Tiket #<span th:text="${idTiket}">1</span> &middot; Tambahan
+                    Makanan &amp; Minuman</div>
+                <div class="sub" th:if="${idTiket == null}">Pesan Makanan &amp; Minuman</div>
+            </div>
+        </div>
+        <!-- Tombol lewati: kalau dari alur tiket, ke konfirmasi gabungan -->
+        <a class="skip-link" th:if="${idTiket != null}" th:href="@{/pesan-tiket/selesai(
+                filmIdx=${filmIdx},
+                jadwalIdx=${jadwalIdx},
+                namaPembeli=${namaPembeli},
+                idTiket=${idTiket},
+                kursi=${kursi}
+            )}">
+            Lewati &rarr;
+        </a>
+    </header>
+
+    <main>
+        <div class="eyebrow">Kelola Pesanan</div>
+        <h1>Mau Nyemil Apa Hari Ini?</h1>
+        <p class="desc">Pilih menu favoritmu, kami siapkan selagi kamu menuju studio.</p>
+
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">Terjadi kesalahan</div>
+
+        <form method="post" th:action="@{/pesan-fnb}" id="form-pesan">
+            <!-- Pass semua konteks tiket agar bisa digabung di konfirmasi -->
+            <input type="hidden" name="idTiket" th:if="${idTiket != null}" th:value="${idTiket}">
+            <input type="hidden" name="filmIdx" th:if="${filmIdx != null}" th:value="${filmIdx}">
+            <input type="hidden" name="jadwalIdx" th:if="${jadwalIdx != null}" th:value="${jadwalIdx}">
+            <input type="hidden" name="jumlahTiket" th:if="${jumlahTiket != null}" th:value="${jumlahTiket}">
+            <input type="hidden" name="totalTiket" th:if="${totalTiket != null}" th:value="${totalTiket}">
+            <input type="hidden" name="kursi" th:if="${kursi != null}" th:value="${kursi}">
+
+            <div class="layout">
+
+                <!-- Kiri: Katalog -->
+                <div class="catalog">
+                    <div class="tabs" id="tabs">
+                        <button type="button" class="tab active" data-filter="semua">Semua</button>
+                        <button type="button" class="tab" data-filter="MAKANAN">🍔 Makanan</button>
+                        <button type="button" class="tab" data-filter="MINUMAN">🥤 Minuman</button>
+                    </div>
+
+                    <div class="menu-grid" id="menu-grid">
+                        <div class="menu-card" th:each="fnb : ${daftarMenu}" th:attr="data-kategori=${fnb.kategori}"
+                            th:classappend="${fnb.stok == 0} ? 'is-disabled' : ''">
+
+                            <div class="menu-emoji" th:text="${fnb.kategori == 'MINUMAN'} ? '🥤' : '🍔'">🍔</div>
+
+                            <div class="menu-info">
+                                <div class="menu-name" th:text="${fnb.namaMenu}">Nama Menu</div>
+                                <div class="menu-detail" th:text="${fnb.detailKategori} ?: '—'">Regular</div>
+                                <div class="menu-price"
+                                    th:text="'Rp ' + ${#numbers.formatInteger(fnb.hargaMenu, 0, 'POINT')}">Rp 25.000
+                                </div>
+                                <div class="menu-stock-out" th:if="${fnb.stok == 0}">Stok habis</div>
+                            </div>
+
+                            <div class="qty-control" th:if="${fnb.stok > 0}">
+                                <button type="button" class="qty-btn qty-minus"
+                                    th:attr="data-id=${fnb.idFnb}">&minus;</button>
+                                <input type="number" class="qty-input" th:name="${'jumlah_' + fnb.idFnb}"
+                                    th:attr="data-id=${fnb.idFnb},data-harga=${fnb.hargaMenu},data-nama=${fnb.namaMenu},data-stok=${fnb.stok}"
+                                    value="0" min="0" th:max="${fnb.stok}">
+                                <button type="button" class="qty-btn qty-plus"
+                                    th:attr="data-id=${fnb.idFnb}">&plus;</button>
+                            </div>
+                        </div>
+
+                        <div class="empty-state" th:if="${#lists.isEmpty(daftarMenu)}">
+                            <div class="empty-icon">🍽️</div>
+                            <p>Belum ada menu yang tersedia saat ini.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kanan: Ringkasan Pesanan -->
+                <aside class="cart">
+                    <div class="cart-box">
+                        <div class="cart-title">Ringkasan Pesanan</div>
+
+                        <!-- Ringkasan tiket (kalau datang dari alur tiket) -->
+                        <div id="tiket-summary" th:if="${idTiket != null}"
+                            style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid #e5e7eb;">
+                            <div
+                                style="font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#6b7280;margin-bottom:8px;">
+                                🎫 Tiket Film</div>
+                            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+                                <span th:text="${jumlahTiket + ' x Tiket'}">1 x Tiket</span>
+                                <span th:text="'Rp ' + ${#numbers.formatInteger(totalTiket, 0, 'POINT')}">Rp 0</span>
+                            </div>
+                        </div>
+
+                        <div class="cart-empty" id="cart-empty">Belum ada item FnB dipilih.</div>
+                        <div class="cart-items" id="cart-items"></div>
+
+                        <div class="cart-divider"></div>
+
+                        <div class="cart-total-row">
+                            <span>Total FnB</span>
+                            <span id="cart-total">Rp 0</span>
+                        </div>
+
+                        <!-- Grand total (tiket + FnB) kalau ada tiket -->
+                        <div th:if="${idTiket != null}" class="cart-total-row"
+                            style="margin-top:6px;font-size:15px;font-weight:800;">
+                            <span>Grand Total</span>
+                            <span id="grand-total">Rp <span
+                                    th:text="${#numbers.formatInteger(totalTiket, 0, 'POINT')}">0</span></span>
+                        </div>
+
+                        <div class="field" style="margin-top:16px;">
+                            <label>Nama Pemesan</label>
+                            <!-- Pre-fill kalau dari alur tiket -->
+                            <input type="text" name="namaPembeli" th:value="${namaPembeli}" placeholder="Nama kamu"
+                                required>
+                        </div>
+
+                        <button class="btn btn-primary btn-full" type="submit" id="btn-submit" disabled>
+                            Pesan Sekarang
+                        </button>
+                    </div>
+                </aside>
+
+            </div>
+        </form>
+    </main>
+
+    <script th:inline="javascript">
+        const totalTiket = /*[[${totalTiket != null ? totalTiket : 0}]]*/ 0;
+
+        // ====== Filter kategori ======
+        const tabs = document.querySelectorAll('.tab');
+        const cards = document.querySelectorAll('.menu-card');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const filter = tab.dataset.filter;
+                cards.forEach(card => {
+                    const match = filter === 'semua' || card.dataset.kategori === filter;
+                    card.style.display = match ? '' : 'none';
+                });
+            });
+        });
+
+        // ====== Qty stepper + cart ringkasan ======
+        const qtyInputs = document.querySelectorAll('.qty-input');
+
+        function formatRupiah(n) {
+            return 'Rp ' + n.toLocaleString('id-ID');
+        }
+
+        function syncCart() {
+            const cartItems = document.getElementById('cart-items');
+            const cartEmpty = document.getElementById('cart-empty');
+            const btnSubmit = document.getElementById('btn-submit');
+            const grandTotalEl = document.getElementById('grand-total');
+            let totalFnb = 0;
+            let html = '';
+            let adaItem = false;
+
+            qtyInputs.forEach(input => {
+                const jumlah = parseInt(input.value) || 0;
+                if (jumlah > 0) {
+                    adaItem = true;
+                    const harga = parseInt(input.dataset.harga);
+                    const subtotal = harga * jumlah;
+                    totalFnb += subtotal;
+                    html += `<div class="cart-item">
+                    <span class="cart-item-name">${input.dataset.nama} <span class="cart-item-qty">&times;${jumlah}</span></span>
+                    <span class="cart-item-price">${formatRupiah(subtotal)}</span>
+                </div>`;
+                }
+            });
+
+            cartItems.innerHTML = html;
+            cartEmpty.style.display = adaItem ? 'none' : 'block';
+            document.getElementById('cart-total').textContent = formatRupiah(totalFnb);
+
+            if (grandTotalEl) {
+                grandTotalEl.textContent = formatRupiah(totalTiket + totalFnb);
+            }
+
+            btnSubmit.disabled = !adaItem;
+        }
+
+        qtyInputs.forEach(input => {
+            input.addEventListener('input', () => {
+                const stok = parseInt(input.dataset.stok);
+                let val = parseInt(input.value) || 0;
+                if (val < 0) val = 0;
+                if (val > stok) val = stok;
+                input.value = val;
+                syncCart();
+            });
+        });
+
+        document.querySelectorAll('.qty-minus').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.querySelector(`.qty-input[data-id="${btn.dataset.id}"]`);
+                input.value = Math.max(0, (parseInt(input.value) || 0) - 1);
+                syncCart();
+            });
+        });
+
+        document.querySelectorAll('.qty-plus').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.querySelector(`.qty-input[data-id="${btn.dataset.id}"]`);
+                const stok = parseInt(input.dataset.stok);
+                input.value = Math.min(stok, (parseInt(input.value) || 0) + 1);
+                syncCart();
+            });
+        });
+
+        syncCart();
+    </script>
+
+</body>
+
+</html>

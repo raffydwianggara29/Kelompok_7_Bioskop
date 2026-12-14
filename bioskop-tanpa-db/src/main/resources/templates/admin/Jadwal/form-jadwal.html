@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Form Jadwal Tayang - Wijaya Cinema</title>
+<link rel="stylesheet" th:href="@{/css/kelolafilm.css}" href="/css/kelolafilm.css">
+</head>
+<body>
+
+  <header>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <a class="back-btn" th:href="@{/admin/jadwal}">&larr;</a>
+      <div class="brand">
+        <div class="name">WIJAYA CINEMA</div>
+        <div class="sub" th:text="${mode == 'edit'} ? 'Edit Jadwal Tayang' : 'Tambah Jadwal Tayang'">Tambah Jadwal Tayang</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="form-main">
+    <div class="eyebrow">Atur Jadwal Tayang</div>
+    <h1 th:text="${mode == 'edit'} ? 'Edit Jadwal Tayang' : 'Tambah Jadwal Tayang Baru'">Tambah Jadwal Tayang Baru</h1>
+
+    <form class="panel" method="post"
+          th:action="${mode == 'edit'} ? @{/admin/jadwal/edit/{id}(id=${id})} : @{/admin/jadwal/tambah}"
+          style="margin-top: 30px;">
+
+      <div class="field">
+        <label>Jam Tayang <span class="req">*wajib</span></label>
+        <input type="time" name="jamTayang" placeholder="Contoh: 13:00"
+               th:value="${jadwal != null} ? ${jadwal.jamTayang} : ''" required>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Film <span class="req">*wajib</span></label>
+          <select name="filmId" required>
+              <option value="" disabled th:selected="${jadwal == null}">Pilih film</option>
+              <option th:each="film : ${daftarFilm}"
+                      th:value="${film.idFilm}"
+                      th:text="${film.judul}"
+                      th:selected="${jadwal != null and jadwal.film != null and jadwal.film.idFilm == film.idFilm}">Judul Film</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Studio <span class="req">*wajib</span></label>
+          <select name="studioId" required>
+              <option value="" disabled th:selected="${jadwal == null}">Pilih studio</option>
+              <option th:each="studio : ${daftarStudio}"
+                      th:value="${studio.idStudio}"
+                      th:text="${studio.namaStudio} + ' (' + ${studio.tipeStudio} + ')'"
+                      th:selected="${jadwal != null and jadwal.studio != null and jadwal.studio.idStudio == studio.idStudio}">Studio 1</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full" type="submit">Simpan Jadwal</button>
+    </form>
+  </main>
+
+</body>
+</html>
